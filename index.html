@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Sederhana</title>
+    
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Custom scrollbar */
+        .task-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .task-list::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        
+        .task-list::-webkit-scrollbar-thumb {
+            background: #c7d2fe;
+            border-radius: 4px;
+        }
+        
+        .task-list::-webkit-scrollbar-thumb:hover {
+            background: #a5b4fc;
+        }
+        
+        /* Animasi checkbox */
+        .custom-checkbox:checked {
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+        }
+        
+        /* Animasi tugas selesai */
+        .task-completed {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-slate-800 mb-3">To-Do List Sederhana</h1>
+            <p class="text-slate-600 max-w-2xl mx-auto">
+                Aplikasi manajemen tugas yang ringan dan mudah digunakan. Tambah, selesaikan, dan hapus tugas dengan mudah.
+            </p>
+        </header>
+
+        <!-- Statistik Tugas -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <h3 class="text-slate-500 text-sm font-medium mb-1">Total Tugas</h3>
+                <p id="total-tasks" class="text-3xl font-bold text-slate-800">0</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <h3 class="text-slate-500 text-sm font-medium mb-1">Tugas Selesai</h3>
+                <p id="completed-tasks" class="text-3xl font-bold text-green-600">0</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <h3 class="text-slate-500 text-sm font-medium mb-1">Tugas Aktif</h3>
+                <p id="active-tasks" class="text-3xl font-bold text-indigo-600">0</p>
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="bg-white rounded-2xl shadow-md p-6 mb-8">
+            <h2 class="text-xl font-semibold text-slate-800 mb-4">Tambah Tugas Baru</h2>
+            <div class="flex flex-col md:flex-row gap-3">
+                <input 
+                    type="text" 
+                    id="task-input" 
+                    placeholder="Apa yang ingin Anda kerjakan?" 
+                    class="flex-grow px-5 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    autocomplete="off"
+                >
+                <button 
+                    id="add-task-btn" 
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-3 rounded-xl transition duration-200 flex items-center justify-center gap-2"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 3a1 1 0 00-1 1v5H4a1 1 0 100 2h5v5a1 1 0 102 0v-5h5a1 1 0 100-2h-5V4a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                    Tambah Tugas
+                </button>
+            </div>
+            <p class="text-slate-500 text-sm mt-3">Tekan Enter untuk menambahkan tugas</p>
+        </div>
+
+        <!-- Filter dan Daftar Tugas -->
+        <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+            <!-- Filter Tabs -->
+            <div class="border-b border-slate-200">
+                <div class="flex flex-wrap">
+                    <button 
+                        data-filter="all" 
+                        class="filter-btn active px-6 py-4 font-medium text-indigo-600 border-b-2 border-indigo-600"
+                    >
+                        Semua Tugas
+                    </button>
+                    <button 
+                        data-filter="active" 
+                        class="filter-btn px-6 py-4 font-medium text-slate-600 hover:text-indigo-600"
+                    >
+                        Aktif
+                    </button>
+                    <button 
+                        data-filter="completed" 
+                        class="filter-btn px-6 py-4 font-medium text-slate-600 hover:text-indigo-600"
+                    >
+                        Selesai
+                    </button>
+                </div>
+            </div>
+
+            <!-- Daftar Tugas -->
+            <div class="p-6">
+                <div class="task-list max-h-[400px] overflow-y-auto">
+                    <!-- Daftar tugas akan ditampilkan di sini -->
+                    <div id="tasks-container" class="space-y-4">
+                        <!-- Empty state (default) -->
+                        <div id="empty-state" class="text-center py-12">
+                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-100 mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-medium text-slate-700 mb-2">Belum ada tugas</h3>
+                            <p class="text-slate-500 mb-6">Tambahkan tugas pertama Anda menggunakan form di atas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-slate-600 text-sm mb-2 md:mb-0">
+                    Data disimpan secara otomatis di browser Anda
+                </p>
+                <div class="flex items-center gap-4">
+                    <button 
+                        id="clear-completed-btn" 
+                        class="text-sm text-slate-600 hover:text-red-600 transition duration-200"
+                    >
+                        Hapus Tugas Selesai
+                    </button>
+                    <button 
+                        id="clear-all-btn" 
+                        class="text-sm text-red-600 hover:text-red-800 transition duration-200 font-medium"
+                    >
+                        Hapus Semua
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Petunjuk Penggunaan -->
+        <div class="mt-10 p-6 bg-indigo-50 rounded-2xl border border-indigo-100">
+            <h3 class="text-lg font-semibold text-indigo-800 mb-3 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                </svg>
+                Cara Menggunakan:
+            </h3>
+            <ul class="text-indigo-700 grid grid-cols-1 md:grid-cols-2 gap-2">
+                <li class="flex items-start gap-2">
+                    <span class="inline-block w-5 h-5 bg-indigo-500 text-white rounded-full text-xs flex items-center justify-center mt-0.5">1</span>
+                    <span>Ketik tugas di kolom input dan klik "Tambah Tugas" atau tekan Enter</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="inline-block w-5 h-5 bg-indigo-500 text-white rounded-full text-xs flex items-center justify-center mt-0.5">2</span>
+                    <span>Centang kotak untuk menandai tugas sebagai selesai</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="inline-block w-5 h-5 bg-indigo-500 text-white rounded-full text-xs flex items-center justify-center mt-0.5">3</span>
+                    <span>Gunakan filter untuk melihat semua, hanya aktif, atau hanya tugas selesai</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="inline-block w-5 h-5 bg-indigo-500 text-white rounded-full text-xs flex items-center justify-center mt-0.5">4</span>
+                    <span>Klik ikon sampah untuk menghapus tugas tertentu</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-12 text-center text-slate-500 text-sm">
+            <p>Dibuat dengan Vanilla JavaScript • Data tersimpan di LocalStorage browser Anda</p>
+            <p class="mt-1">Untuk pemula yang ingin belajar JavaScript tanpa framework</p>
+        </footer>
+    </div>
+
+    <!-- Import JavaScript Modules -->
+    <script type="module" src="./js/data.js"></script>
+    <script type="module" src="./js/render.js"></script>
+    <script type="module" src="./js/app.js"></script>
+</body>
+</html>
